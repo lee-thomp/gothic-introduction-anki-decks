@@ -171,26 +171,16 @@
                           "gothic-anki" name (get row 0) column))))))))
     notes))
 
-;; Keys describe paths relative to the project root. A "*" matches one TSV stem.
-(setv deck-map
-      {"Gothic"
-       {"Lesson 1"
-        {"Declensions" {"*" declension}
-         "Exercises" {"*" exercise}
-         "Prepositions" preposition
-         "Vocabulary" vocabulary}}})
-
 (defn handler-for [path]
-  (let [node deck-map]
-    (for [part (getattr (.with_suffix path "") "parts")]
-      (when (not (isinstance node dict))
-        (raise (ValueError f"{path}: no deck mapping")))
-      (setv node (.get node part (.get node "*" None)))
-      (when (is node None)
-        (raise (ValueError f"{path}: no deck mapping"))))
-    (when (not (callable node))
-      (raise (ValueError f"{path}: no deck mapping")))
-    node))
+  (let [parts (list (getattr path "parts"))
+        directories (cut parts 0 -1)
+        stem (getattr path "stem")]
+    (cond
+      (= stem "Vocabulary") vocabulary
+      (= stem "Prepositions") preposition
+      (in "Declensions" directories) declension
+      (in "Exercises" directories) exercise
+      True (raise (ValueError f"{path}: no handler")))))
 
 (defn build-package [paths output]
   (let [root (.resolve (Path.cwd))

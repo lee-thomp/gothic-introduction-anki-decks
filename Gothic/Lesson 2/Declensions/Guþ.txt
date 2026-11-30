@@ -1,0 +1,6 @@
+| Case | Singular | Plural |
+|------+----------+--------|
+| N    | Guþ      | guþa   |
+| G    | Gudis    | ---    |
+| D    | Guda     | ---    |
+| A    | Guþ      | ---    |
