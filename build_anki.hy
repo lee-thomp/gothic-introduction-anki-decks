@@ -127,20 +127,23 @@
   (require-columns table ["Gothic" "English"])
   (translation-notes table name basic-model))
 
-(defn table-html [columns rows gap answer]
+(defn table-html [columns rows gap visible answer]
   (let [header (.join "" (lfor column columns f"<th>{(escape column)}</th>"))
         body []]
-    (for [[row-number row] (enumerate rows)]
+    (for [row rows]
       (let [cells [f"<th>{(escape (get row 0))}</th>"]]
         (for [column-number [1 2]]
-          (let [value (escape (get row column-number))]
-            (when (= [row-number column-number] gap)
-              (setv value (if answer f"<strong>{value}</strong>" "?")))
+          (let [form (get row column-number)
+                position [(get row 0) column-number]
+                value (escape form)]
             (.append cells
-              (if (and (not answer)
-                       (= [row-number column-number] gap))
-                "<td class=\"gap\">?</td>"
-                f"<td>{value}</td>"))))
+              (cond
+                (= position gap)
+                  (if answer
+                    f"<td><strong>{value}</strong></td>"
+                    "<td class=\"gap\">?</td>")
+                (or (= form "---") (in position visible)) f"<td>{value}</td>"
+                True "<td></td>"))))
         (.append body (+ "<tr>" (.join "" cells) "</tr>"))))
     (+ "<table class=\"declension\"><thead><tr>"
        header
@@ -154,21 +157,27 @@
         notes []]
     (when (or (not (all cases)) (!= (len cases) (len (set cases))))
       (raise (ValueError f"{table.path}: case names must be nonempty and unique")))
-    (for [[row-number row] (enumerate table.rows)]
+    (when (not (and (in "N" cases) (in "G" cases)))
+      (raise (ValueError f"{table.path}: expected N and G cases")))
+    (for [row table.rows]
       (for [column-number [1 2]]
-        (let [form (get row column-number)]
+        (let [form (get row column-number)
+              case (get row 0)
+              gap [case column-number]]
           (when (and form (!= form "---"))
-            (let [column (get table.columns column-number)
-                  label f"{table.path.stem} {(get row 0)} {column}"
-                  gap [row-number column-number]]
+            (let [visible (cond
+                            (= gap ["N" 1]) [["G" 1] ["N" 2]]
+                            (= gap ["G" 1]) [["N" 1] ["N" 2]]
+                            True [["N" 1] ["G" 1]])
+                  column (get table.columns column-number)
+                  label f"{table.path.stem} {case} {column}"]
               (.append notes
                 (genanki.Note
                   :model declension-model
                   :fields [(escape label)
-                           (table-html table.columns table.rows gap False)
-                           (table-html table.columns table.rows gap True)]
-                  :guid (genanki.guid_for
-                          "gothic-anki" name (get row 0) column))))))))
+                           (table-html table.columns table.rows gap visible False)
+                           (table-html table.columns table.rows gap visible True)]
+                  :guid (genanki.guid_for "gothic-anki" name case column))))))))
     notes))
 
 (defn handler-for [path]
