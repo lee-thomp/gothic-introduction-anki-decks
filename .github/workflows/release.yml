@@ -31,9 +31,7 @@ jobs:
             orgtbl-anki/requirements.txt
 
       - name: Install Python dependencies
-        run: |
-          python -m venv .venv
-          .venv/bin/python -m pip install -r requirements.txt
+        run: python3 -m pip install -r requirements.txt
 
       - name: Build deck
         run: make all
