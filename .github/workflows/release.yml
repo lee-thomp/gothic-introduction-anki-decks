@@ -1,0 +1,39 @@
+name: Release Gothic deck
+
+on:
+  push:
+    tag:
+      "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y emacs-nox make
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
+
+      - name: Build deck
+        run: make all
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: Gothic.apkg
+          fail_on_unmatched_files: true
