@@ -28,7 +28,7 @@ jobs:
           cache: pip
           cache-dependency-path: |
             requirements.txt
-            anki-common/requirements.txt
+            orgtbl-anki/requirements.txt
 
       - name: Install Python dependencies
         run: |

@@ -1,0 +1,3 @@
+[submodule "orgtbl-anki"]
+	path = orgtbl-anki
+	url = https://github.com/lee-thomp/orgtbl-anki.git
