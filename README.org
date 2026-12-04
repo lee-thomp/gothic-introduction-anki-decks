@@ -1,0 +1,98 @@
+#+title: /An Introduction to the Gothic Language/ Anki Decks
+
+Here are some Anki decks I've made to reflect grammar tables, vocabulary and
+exercises from Thomas O. Lambdin's [[https://wipfandstock.com/products/an-introduction-to-the-gothic-language-9781597523943?_su_rec=-u79fttgJ8pTDwzm_BBRvpZFDtLGAu-JtQpkP66yCECWONHbZLaqYiEI4mleO-z_DyApIp4GbpvKmFbr4WC7I9-NL6JPVTqapns52k2FwgX_ieH3OCWUWGJhq-7mGVUpPnIDN_MCOhzFyjxoiBoFvy9RRkA4YJjGLEhCTL9mJy_Ctnp72YdMPWdJLeEGs1xbTWxG2pf7-ubFRyWru59Tc6p_cKxjN2fyay1PrHx5Z6IapBOrQK8xV-M1MfqcYCfGmb36aKHXI8JK4nmuTP9a4gYKBZYFV_-tcFRtdM_1oDjMCNqV3MuYxdeOaFkUSgO-uawtmwvkS6cV&_su_rec_id=0b84e82e-80b8-4f07-8d5f-7ff39b371fa6-1796294674&variant=59023907160399][An Introduction to the Gothic Language]].  I
+made this as a companion to the content in the book and while it may work for
+memorising paradigms and vocab I doubt it's useful on its own; YMMV.
+
+* Decks
+Currently content is being added as I make my way through the book.  For each
+Lesson I aim to include any major paradigms like noun declensions introduced,
+vocabulary, and exercises.
+
+** Declensions
+Declensions are recorded matching the text in NGDAV order and appear in Anki as
+tables expecting a missing word for a number-case inflection.  For example the
+card front from Lesson 1's strong masculine /dags/:
+| Case | Singular | Plural |
+| N    | dags     |        |
+| G    | dagis    |        |
+| D    |          |        |
+| A    |          | ?      |
+| V    |          | ---    |
+
+and the back reveals:
+| Case | Singular | Plural   |
+| N    | dags     |          |
+| G    | dagis    |          |
+| D    |          |          |
+| A    |          | _*dags*_ |
+| V    |          | ---      |
+
+Genitives are given for free as a hint to the user and to disambiguate.  Where
+the card is asking for a genitive singular the nominative singular and plural
+are shown as hints.  Where a nominative singular is asked for the nominative
+plural and genitive singular will be hinted.
+
+I'm a fan of [[https://web.archive.org/web/20190123041418/https://wcdrutgers.net/Latin.htm][the Dowling Method]] so I'd recommend copying out the paradigm tables
+by hand and challenging your memory without Anki, but these declension cards
+still work IMO to get some benefits.  If you want to view the full table for a
+noun then navigate to the source e.g. [[./deck/Lesson_1/Declensions/dags.orgtbl]].
+
+** Exercises
+Exercises here expect a rough English translation.  My intent is to only check
+the /meaning/ is understood for the exercise text.
+
+An immediate problem with a close translation is the imperfect mapping of the
+Gothic determiner /sa, so, þata/ to our English /the, that, these, those/ and so
+translations mostly just record that the determiner exists in the source phrase,
+not that it carries the same meaning.
+
+Conversely sometimes I add a parenthesised determiner where without a
+translation would likely read a bit wonky, for example /in þiudangardjai
+himinis/ could translate to something like 'in the kingdom of heaven' despite
+the lack of the determiner in the Gothic, hence some liberties are taken.
+
+Also it's impossible to know if some ambiguous noun like /sitls/ should
+translate to either 'nest' or 'seat', so in isolation you'll see 'nest/seat' and
+if the phrase mentions birds I'd translate 'nest'.  What I'm trying to say is
+expect a little flexibility in this area.
+
+Translations for the exercises are all my own —I am not a translator and make
+translations up as I progress through the book.  I welcome corrections via
+Github issues or as a Pull Request.
+
+** Vocabulary
+Vocabulary tables are pretty straight-forward and follow the book as closely as
+possible.  Genitive forms use the book's notation, for example /laufs (G
+laubis)/.  The build keeps the case label Latin when rendering the Gothic
+alphabet version.  Prepositions use /word + case/ in both scripts.
+
+* Building
+Ready-to-use decks are published to the [[https://github.com/lee-thomp/gothic-introduction-anki-decks/releases][Releases]] page on Github.  However, to
+build the project for yourself follow the below instructions; you'll need some
+Emacs for the Org table → TSV step and then some Python 3 for assembling the
+TSVs into an Anki deck.
+
+On Debian/Ubuntu you could probably get away with something like
+#+begin_src sh
+  apt install python3 python3-venv make emacs # alternatively emacs-nox
+#+end_src
+
+Given the above system dependencies, ensure the [[https://github.com/lee-thomp/orgtbl-anki][orgtbl-anki]] submodule is
+present, take the usual Python environment steps and then =make all=:
+#+begin_src sh
+  python3 -m venv .
+  source ./bin/activate
+  pip install -r requirements.txt
+  make all
+#+end_src
+
+The result should be =Gothic.apkg= and =Gothic-Script.apkg= at the root of the
+repo.  They contain the Latin and Gothic-alphabet deck trees respectively and
+can both be imported into Anki.  Some steps have been taken to generate
+unchanging IDs from a card's front contents so a fixed typo in a card back
+preserves progress, but the same can't be said for the card front typically.
+
+Alternatively to the above steps you could install the Python dependencies with
+some other tool of course and then just =make all= to run the scripts.
