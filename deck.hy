@@ -148,22 +148,36 @@
 (defn gothic-word [word]
   (.join "" (gfor char word (.get alphabet (.lower char) char))))
 
-(setv gothic-token (re.compile r"\([NGDAV] | \+ [NGDAV]\b|[A-Za-zþÞƕǶ]+")
-      preposition-token (re.compile r"\b([A-Za-zþÞƕǶ]+)(\s+\+\s+[NGDAV]\b)"))
+(setv word-pattern r"[A-Za-zþÞƕǶ]+"
+      case-pattern r"[NGDAV]"
+      gothic-token
+        (re.compile
+          (.join " | "
+            [rf"(?P<annotation> \( (?P<case>{case-pattern}) [ ] (?P<form>{word-pattern}) \) )"
+             rf"(?P<case_suffix> [ ] \+ [ ] {case-pattern} \b)"
+             rf"(?P<word> {word-pattern})"])
+          re.VERBOSE)
+      preposition-token
+        (re.compile
+          (+ rf"(?P<prep> \b{word-pattern})"
+             rf"(?P<case_suffix> \s+ \+ \s+ {case-pattern} \b)")
+          re.VERBOSE))
 
 (defn gothic-text [text [alphabet identity]]
   "Transliterate Gothic text while retaining case labels in source notation."
   (re.sub gothic-token
     (fn [match]
-      (let [token (.group match)]
-        (if (or (.startswith token "(") (.startswith token " + "))
-          token
-          (alphabet token))))
+      (cond
+        (= match.lastgroup "annotation")
+          (+ "(" (.group match "case") " "
+             (alphabet (.group match "form")) ")")
+        (= match.lastgroup "word") (alphabet (.group match))
+        True (.group match)))
     text))
 
 (defn english-text [text [alphabet identity]]
   "Transliterate Gothic prepositions written as WORD + CASE in English text."
   (re.sub preposition-token
     (fn [match]
-      (+ (alphabet (.group match 1)) (.group match 2)))
+      (+ (alphabet (.group match "prep")) (.group match "case_suffix")))
     text))
