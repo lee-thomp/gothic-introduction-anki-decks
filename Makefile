@@ -27,3 +27,7 @@ $(latin_output): $(tsvs) $(source_dirs) build/build_latin_script.py build/anki_c
 
 $(gothic_output): $(tsvs) $(source_dirs) build/build_gothic_script.py build/anki_common.py $(styles)
 	$(PYTHON) build/build_gothic_script.py -o "$@" $(tsvs)
+
+.PHONY: clean
+clean:
+	rm -rf build/ "$(latin_output)" "$(gothic_output)"
