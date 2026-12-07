@@ -6,15 +6,15 @@ hy2py := $(venv)/bin/hy2py
 
 # The substitution here gets around some awkward handling of spaces in file
 # names within Make
-sources := $(subst Lesson ,Lesson\ ,$(wildcard Gothic/*.txt Gothic/*/*.txt Gothic/*/*/*.txt))
-tsvs := $(subst Gothic/,build/Gothic/,$(subst .txt,.tsv,$(sources)))
+sources := $(subst Lesson ,Lesson\ ,$(wildcard Gothic/*.orgtbl Gothic/*/*.orgtbl Gothic/*/*/*.orgtbl))
+tsvs := $(subst Gothic/,build/Gothic/,$(subst .orgtbl,.tsv,$(sources)))
 # Directory mtimes also catch removals from the wildcard source list
 source_dirs := $(subst Lesson ,Lesson\ ,$(wildcard Gothic/ Gothic/*/ Gothic/*/*/))
 
 .PHONY: all
 all: Gothic.apkg
 
-build/%.tsv: %.txt org-table-anki.el table-to-tsv.sh
+build/%.tsv: %.orgtbl org-table-anki.el table-to-tsv.sh
 	mkdir -p "$$(dirname -- "$@")"
 	./table-to-tsv.sh "$<" "$@"
 
