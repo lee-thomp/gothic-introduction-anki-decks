@@ -37,7 +37,8 @@ plural and genitive singular will be hinted.
 I'm a fan of [[https://web.archive.org/web/20190123041418/https://wcdrutgers.net/Latin.htm][the Dowling Method]] so I'd recommend copying out the paradigm tables
 by hand and challenging your memory without Anki, but these declension cards
 still work IMO to get some benefits.  If you want to view the full table for a
-noun then navigate to the source e.g. [[./deck/Lesson_1/Declensions/dags.orgtbl]].
+noun then navigate to the source
+e.g. [[./deck/Lesson_1/Declensions/dags-dagis.orgtbl]].
 
 ** Exercises
 Exercises here expect a rough English translation.  My intent is to only check
