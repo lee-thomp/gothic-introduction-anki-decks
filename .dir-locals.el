@@ -7,4 +7,5 @@
                           (string-equal
                            (file-name-extension buffer-file-name)
                            "orgtbl"))
+                   (require 'org)
                    (orgtbl-mode t))))))
