@@ -3,7 +3,7 @@ name: Release Gothic deck
 on:
   push:
     tags:
-      - "v*"
+      - "[0-9]+.[0-9]+.[0-9]+"
   workflow_dispatch:
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
           cache: pip
           cache-dependency-path: |
             requirements.txt
-            anki-common/requirements.txt
+            orgtbl-anki/requirements.txt
 
       - name: Install Python dependencies
         run: |

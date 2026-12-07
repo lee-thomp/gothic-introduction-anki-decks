@@ -10,4 +10,4 @@ tsvs := $(subst Gothic/,build/Gothic/,$(subst .orgtbl,.tsv,$(sources)))
 # Directory mtimes also catch removals from the wildcard source list
 source_dirs := $(subst Lesson ,Lesson\ ,$(wildcard Gothic/ Gothic/*/ Gothic/*/*/))
 
-include anki-common/anki.mk
+include orgtbl-anki/anki.mk

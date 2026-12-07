@@ -1,1 +1,1 @@
--r anki-common/requirements.txt
+-r orgtbl-anki/requirements.txt
