@@ -1,23 +1,23 @@
-| Gothic                | English                         |
-|-----------------------+---------------------------------|
-| in fugle himinis      | about/because of heaven's birds |
-| in þamma sitla        | on that seat                    |
-| ana þamma akra        | in the field                    |
-| ana þaim bagmam       | on the trees                    |
-| fram þaim wigam       | from these roads                |
-| us himina             | out of heaven                   |
-| du þamma þiudana      | to the king                     |
-| ana asta þis bagmis   | on the tree's branch            |
-| ana þana akr          | into that field                 |
-| in himinans           | into (the) heavens              |
-| in hunde jah wulfe    | concerning dogs and wolves      |
-| in hlaibis jah fiskis | about (a) load and (a) fish     |
-| du þaim wairam        | to the men                      |
-| du himinam            | to (the) heavens                |
-| ana þamma staina      | on that stone                   |
-| fram þaim bagmam      | (away) from these trees         |
-| in wigans jah akrans  | into roads and fields           |
-| ana sitla þis fuglis  | in the bird's nest              |
-| us wigam jah akram    | from roads and fields           |
-| us þaim stainam       | out of the stones               |
-| fram þamma hunda      | by that dog                     |
+| Gothic                | English                                           |
+|-----------------------+---------------------------------------------------|
+| in fugle himinis      | about/concerning/because of birds of heaven       |
+| in þamma sitla        | in/on that seat                                   |
+| ana þamma akra        | in/at/into the field                              |
+| ana þaim bagmam       | on/in the trees                                   |
+| fram þaim wigam       | by/from/since the paths/roads                     |
+| us himina             | out of/from heaven                                |
+| du þamma þiudana      | to the king                                       |
+| ana asta þis bagmis   | on the tree's branch                              |
+| ana þana akr          | onto/into the field                               |
+| in himinans           | into (the) heavens                                |
+| in hunde jah wulfe    | about/concerning/because of dogs and wolves       |
+| in hlaibis jah fiskis | about/concerning/because of (a) loaf and (a) fish |
+| du þaim wairam        | to the men                                        |
+| du himinam            | to (the) heavens                                  |
+| ana þamma staina      | on the stone                                      |
+| fram þaim bagmam      | by/from the trees                                 |
+| in wigans jah akrans  | into roads and fields                             |
+| ana sitla þis fuglis  | in the bird's nest                                |
+| us wigam jah akram    | out of/from (the) roads and fields                |
+| us þaim stainam       | out of the stones                                 |
+| fram þamma hunda      | by/from the dog                                   |

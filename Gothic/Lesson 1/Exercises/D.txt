@@ -1,0 +1,14 @@
+| Gothic                           | English                             |
+|----------------------------------+-------------------------------------|
+| Sa þiudans ana wiga ist.         | There is a king on (the) road/path. |
+| Þai fuglos ana þaim bagmam sind. | The birds are in the trees.         |
+| Was ana þamma akra skalks.       | There was a slave in the field.     |
+| Hunds þis skalkis was ana ligra. | The servant's dog was in (the) bed. |
+| Was winds us himina.             | There was a wind from heaven.       |
+| Sa fugls ist in þamma sitla.     | The bird is in the nest.            |
+| Þai wairos sind ana þamma akra.  | The men are in the field.           |
+| Was fugls in himina              | There was a bird in heaven.         |
+| Hwar sind þai fiskos?            | Where are the fish?                 |
+| Hwar sind sa wair jah sa hunds?  | Where are the man and the dog?      |
+| Wesun ana þamma asta fuglos.     | There were birds on the branch      |
+| Wesun in þamma wiga stainos.     | There were stones in the road/path. |
