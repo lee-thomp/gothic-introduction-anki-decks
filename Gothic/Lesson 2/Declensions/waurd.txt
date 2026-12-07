@@ -1,0 +1,6 @@
+| Case | Singular | Plural  |
+|------+----------+---------|
+| N    | waurd    | waurda  |
+| G    | waurdis  | waurde  |
+| D    | waurda   | waurdam |
+| A    | waurd    | waurda  |

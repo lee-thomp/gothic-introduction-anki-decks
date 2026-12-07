@@ -6,10 +6,10 @@ hy2py := $(venv)/bin/hy2py
 
 # The substitution here gets around some awkward handling of spaces in file
 # names within Make
-sources := $(subst Lesson 1,Lesson\ 1,$(wildcard Gothic/*.txt Gothic/*/*.txt Gothic/*/*/*.txt))
+sources := $(subst Lesson ,Lesson\ ,$(wildcard Gothic/*.txt Gothic/*/*.txt Gothic/*/*/*.txt))
 tsvs := $(subst Gothic/,build/Gothic/,$(subst .txt,.tsv,$(sources)))
 # Directory mtimes also catch removals from the wildcard source list
-source_dirs := $(subst Lesson 1,Lesson\ 1,$(wildcard Gothic/ Gothic/*/ Gothic/*/*/))
+source_dirs := $(subst Lesson ,Lesson\ ,$(wildcard Gothic/ Gothic/*/ Gothic/*/*/))
 
 .PHONY: all
 all: Gothic.apkg

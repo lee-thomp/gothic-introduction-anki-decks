@@ -1,0 +1,6 @@
+| Case | Singular | Plural |
+|------+----------+--------|
+| N    | þata     | þo     |
+| G    | þis      | þize   |
+| D    | þamma    | þaim   |
+| A    | þata     | þo     |
