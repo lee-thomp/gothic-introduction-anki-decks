@@ -201,13 +201,15 @@
       (when (or (.is_absolute path)
                 (!= path.suffix ".tsv")
                 (in ".." path.parts)
-                (not (.is_relative_to (.resolve path) root)))
-        (raise (ValueError f"{path}: expected a project-root-relative TSV path")))
+                (not (.is_relative_to (.resolve path) root))
+                (not (.is_relative_to path (Path "build"))))
+        (raise (ValueError f"{path}: expected a project-root-relative TSV path under build/")))
       (when (in path seen)
         (raise (ValueError f"{path}: duplicate input")))
       (.add seen path)
-      (let [name (.join "::" (getattr (.with_suffix path "") "parts"))
-            handler (handler-for path)
+      (let [deck-path (.relative_to path (Path "build"))
+            name (.join "::" (getattr (.with_suffix deck-path "") "parts"))
+            handler (handler-for deck-path)
             table (TSV path)
             current-deck (genanki.Deck (deck-id name) name)]
         (for [note (handler table name)]
@@ -231,7 +233,7 @@
 
 (defn main []
   (let [parser (argparse.ArgumentParser
-                 :description "Build an Anki package from project-relative TSV files.")]
+                 :description "Build an Anki package from project-relative TSV files under build/.")]
     (.add_argument parser "-o" "--output" :required True :type Path)
     (.add_argument parser "files" :nargs "+" :type Path)
     (setv args (.parse_args parser))

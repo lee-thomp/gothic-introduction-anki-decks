@@ -7,14 +7,15 @@ hy2py := $(venv)/bin/hy2py
 # The substitution here gets around some awkward handling of spaces in file
 # names within Make
 sources := $(subst Lesson 1,Lesson\ 1,$(wildcard Gothic/*.txt Gothic/*/*.txt Gothic/*/*/*.txt))
-tsvs := $(subst .txt,.tsv,$(sources))
+tsvs := $(subst Gothic/,build/Gothic/,$(subst .txt,.tsv,$(sources)))
 # Directory mtimes also catch removals from the wildcard source list
 source_dirs := $(subst Lesson 1,Lesson\ 1,$(wildcard Gothic/ Gothic/*/ Gothic/*/*/))
 
 .PHONY: all
 all: Gothic.apkg
 
-%.tsv: %.txt org-table-anki.el table-to-tsv.sh
+build/%.tsv: %.txt org-table-anki.el table-to-tsv.sh
+	mkdir -p "$$(dirname -- "$@")"
 	./table-to-tsv.sh "$<" "$@"
 
 # Hy 1.3.1's file runner fails with Python 3.12.3; hy2py avoids that path.
