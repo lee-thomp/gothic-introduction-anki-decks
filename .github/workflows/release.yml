@@ -39,5 +39,7 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v3
         with:
-          files: Gothic.apkg
+          files: |
+            Gothic.apkg
+            Gothic-Script.apkg
           fail_on_unmatched_files: true

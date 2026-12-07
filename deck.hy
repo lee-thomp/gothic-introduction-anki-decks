@@ -1,15 +1,18 @@
 (import collections [Counter])
 (import html [escape])
 (import pathlib [Path])
+(import re)
 (import genanki)
 
-(import anki_common [stable-id require-columns run-cli])
+(import anki_common [stable-id require-columns])
 
 (setv css (.read_text (Path "anki.css") :encoding "utf-8"))
 
 (setv id-namespace "lee-thomp:lambdin-gothic")
 
 (defn model-id [name] (stable-id id-namespace "model" name))
+
+(defn identity [text] text)
 
 (setv vocabulary-model
       (genanki.Model
@@ -42,7 +45,7 @@
                      "afmt" "{{AnswerTable}}"}]
         :css css))
 
-(defn translation-notes [table name model]
+(defn translation-notes [table name model [alphabet identity]]
   (let [occurrences (Counter)
         notes []]
     (for [row table.rows]
@@ -54,24 +57,26 @@
         (.append notes
           (genanki.Note
             :model model
-            :fields (lfor value row (escape value))
+            :fields (+ [(escape (gothic-text (get row 0) alphabet))
+                        (escape (english-text (get row 1) alphabet))]
+                       (lfor value (cut row 2 None) (escape value)))
             :guid (genanki.guid_for
                     "gothic-anki" name front (str count))))))
     notes))
 
-(defn vocabulary [table name]
+(defn vocabulary [table name [alphabet identity]]
   (require-columns table ["Gothic" "English" "Notes"])
-  (translation-notes table name vocabulary-model))
+  (translation-notes table name vocabulary-model alphabet))
 
-(defn preposition [table name]
+(defn preposition [table name [alphabet identity]]
   (require-columns table ["Preposition + Noun Case" "Meaning"])
-  (translation-notes table name basic-model))
+  (translation-notes table name basic-model alphabet))
 
-(defn exercise [table name]
+(defn exercise [table name [alphabet identity]]
   (require-columns table ["Gothic" "English"])
-  (translation-notes table name basic-model))
+  (translation-notes table name basic-model alphabet))
 
-(defn table-html [columns rows gap visible answer]
+(defn table-html [columns rows gap visible answer [alphabet identity]]
   (let [header (.join "" (lfor column columns f"<th>{(escape column)}</th>"))
         body []]
     (for [row rows]
@@ -79,7 +84,7 @@
         (for [column-number [1 2]]
           (let [form (get row column-number)
                 position [(get row 0) column-number]
-                value (escape form)]
+                value (escape (alphabet form))]
             (.append cells
               (cond
                 (= position gap)
@@ -95,9 +100,10 @@
        (.join "" body)
        "</tbody></table>")))
 
-(defn declension [table name]
+(defn declension [table name [alphabet identity]]
   (require-columns table ["Case" "Singular" "Plural"])
   (let [cases (lfor row table.rows (get row 0))
+        headword (alphabet table.path.stem)
         notes []]
     (when (or (not (all cases)) (!= (len cases) (len (set cases))))
       (raise (ValueError f"{table.path}: case names must be nonempty and unique")))
@@ -114,13 +120,13 @@
                             (= gap ["G" 1]) [["N" 1] ["N" 2]]
                             True [["N" 1] ["G" 1]])
                   column (get table.columns column-number)
-                  label f"{table.path.stem} {case} {column}"]
+                  label f"{headword} {case} {column}"]
               (.append notes
                 (genanki.Note
                   :model declension-model
                   :fields [(escape label)
-                           (table-html table.columns table.rows gap visible False)
-                           (table-html table.columns table.rows gap visible True)]
+                           (table-html table.columns table.rows gap visible False alphabet)
+                           (table-html table.columns table.rows gap visible True alphabet)]
                   :guid (genanki.guid_for "gothic-anki" name case column))))))))
     notes))
 
@@ -135,5 +141,29 @@
       (in "Exercises" directories) exercise
       True (raise (ValueError f"{path}: no handler")))))
 
-(when (= __name__ "__main__")
-  (run-cli handler-for id-namespace))
+(setv latin-letters "abgdeqzhþiklmnjuprstwfxƕo"
+      gothic-letters "𐌰𐌱𐌲𐌳𐌴𐌵𐌶𐌷𐌸𐌹𐌺𐌻𐌼𐌽𐌾𐌿𐍀𐍂𐍃𐍄𐍅𐍆𐍇𐍈𐍉"
+      alphabet (dict (zip latin-letters gothic-letters)))
+
+(defn gothic-word [word]
+  (.join "" (gfor char word (.get alphabet (.lower char) char))))
+
+(setv gothic-token (re.compile r"\([NGDAV] | \+ [NGDAV]\b|[A-Za-zþÞƕǶ]+")
+      preposition-token (re.compile r"\b([A-Za-zþÞƕǶ]+)(\s+\+\s+[NGDAV]\b)"))
+
+(defn gothic-text [text [alphabet identity]]
+  "Transliterate Gothic text while retaining case labels in source notation."
+  (re.sub gothic-token
+    (fn [match]
+      (let [token (.group match)]
+        (if (or (.startswith token "(") (.startswith token " + "))
+          token
+          (alphabet token))))
+    text))
+
+(defn english-text [text [alphabet identity]]
+  "Transliterate Gothic prepositions written as WORD + CASE in English text."
+  (re.sub preposition-token
+    (fn [match]
+      (+ (alphabet (.group match 1)) (.group match 2)))
+    text))
