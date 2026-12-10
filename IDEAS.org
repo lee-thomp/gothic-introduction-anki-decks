@@ -46,3 +46,7 @@ reveal it next to /mikil/ and just include the /-ata/ form as a special case?
 
 I could justify adding it if the model scripting was made neat enough to
 accomodate it trivially.
+
+** Vocabulary
+"Prepositions: *und* …" seemed a bit weird to boil all the info down into cards,
+hence the compromise.

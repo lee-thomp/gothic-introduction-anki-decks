@@ -140,10 +140,14 @@
         directories (cut parts 0 -1)
         stem (getattr path "stem")]
     (cond
+      ;; Most Lessons
       (= stem "Vocabulary") vocabulary
       (= stem "Prepositions") preposition
       (in "Declensions" directories) declension
       (in "Exercises" directories) exercise
+      ;; Lesson 4
+      (in "Uses_of_the_strong_inflection" directories) exercise
+      (= stem "Pronomial_possession_in_the_third_person") exercise
       True (raise (ValueError f"{path}: no handler")))))
 
 (setv latin-letters "abgdeqzhþiklmnjuprstwfxƕo"
