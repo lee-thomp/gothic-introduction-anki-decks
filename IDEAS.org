@@ -1,0 +1,48 @@
+#+title: Unimplemented Ideas
+
+The content of some lessons is valuable but might not always be convenient to
+turn into a useful question/response style card.  I've listed here some
+elaboration on things that have been omitted as I work my way through the book
+or stuff I'd like to revisit once the content has become stable enough to start
+caring about the scripting side.
+
+* Lesson 2
+
+** Predicate Adjectives
+§2.3 shows a brief table of predicate adjectives inflected for singular and
+plural in masculine and neuter forms.  The table looks like this:
+|                         | masculine |          | neuter   |         |
+| stem                    | singular  | plural   | singular | plural  |
+|-------------------------+-----------+----------+----------+---------|
+| mikil- (large)          | mikils    | mikilai  | mikil    | mikila  |
+| leitil- (little, small) | leitils   | leitilai | leitil   | leitila |
+| god- (good)             | goþs      | godai    | goþ      | goda    |
+
+These forms are then used in the exercises at the end of Lesson 2 and the stem
+forms are featured in the vocab.  Because the same tables are kind of expanded
+on in §4.1 and because I was unsure of a clever way to design this as a card
+I've left them out of the Lesson 2 deck for now.
+
+Could it work to bring the Lesson 4 adjective declension cards forward to this
+section?  Could declension cards that just expect nominative singular/plural be
+of value?
+
+* Lesson 4
+
+** Declensions
+§4.1 explains that nominative neuter strong forms in /-ata/ are not used as
+predicate adjectives.  One good idea would be to ask for this extra form as an
+additional card, for example:
+| Case | Singular | Plural |
+| N    | mikil, ? |        |
+| G    | mikilis  |        |
+| D    |          |        |
+| A    | mikil, ? |        |
+
+This adds some bloat to the otherwise simple declension model and it's not
+really clear how some other question cards for similar adjectives should work.
+Should we obscure the /-ata/ form when prompting for plural forms?  Or should we
+reveal it next to /mikil/ and just include the /-ata/ form as a special case?
+
+I could justify adding it if the model scripting was made neat enough to
+accomodate it trivially.
