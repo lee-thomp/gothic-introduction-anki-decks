@@ -5,10 +5,10 @@ gothic_output := Gothic-Script.apkg
 source_root := deck
 styles := anki.css
 
-sources := $(wildcard $(source_root)/*.orgtbl $(source_root)/*/*.orgtbl $(source_root)/*/*/*.orgtbl)
+sources := $(wildcard $(source_root)/*.orgtbl $(source_root)/*/*.orgtbl $(source_root)/*/*/*.orgtbl $(source_root)/*/*/*/*.orgtbl)
 tsvs := $(patsubst $(source_root)/%.orgtbl,build/%.tsv,$(sources))
 # Directory mtimes also catch removals from the wildcard source list
-source_dirs := $(wildcard $(source_root)/ $(source_root)/*/ $(source_root)/*/*/)
+source_dirs := $(wildcard $(source_root)/ $(source_root)/*/ $(source_root)/*/*/ $(source_root)/*/*/*/)
 
 include orgtbl-anki/anki.mk
 

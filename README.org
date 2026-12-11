@@ -44,6 +44,12 @@ e.g. [[./deck/Lesson_1/Declensions/dags-dagis.orgtbl]].
 Exercises here expect a rough English translation.  My intent is to only check
 the /meaning/ is understood for the exercise text.
 
+When an exercise also asks for plural forms, put =Translate.orgtbl= with
+=Gothic=/=English= columns and =Pluralize.orgtbl= with =Singular=/=Plural=
+columns in an exercise directory such as =Exercises/A/=.  They build separate
+subdecks, with both sides of plural cards transliterated in the Gothic-script
+package.
+
 An immediate problem with a close translation is the imperfect mapping of the
 Gothic determiner /sa, so, þata/ to our English /the, that, these, those/ and so
 translations mostly just record that the determiner exists in the source phrase,

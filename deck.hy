@@ -45,7 +45,7 @@
                      "afmt" "{{AnswerTable}}"}]
         :css css))
 
-(defn translation-notes [table name model [alphabet identity]]
+(defn translation-notes [table name model [alphabet identity] [gothic-back False]]
   (let [occurrences (Counter)
         notes []]
     (for [row table.rows]
@@ -58,7 +58,9 @@
           (genanki.Note
             :model model
             :fields (+ [(escape (gothic-text (get row 0) alphabet))
-                        (escape (english-text (get row 1) alphabet))]
+                        (escape (if gothic-back
+                                  (gothic-text (get row 1) alphabet)
+                                  (english-text (get row 1) alphabet)))]
                        (lfor value (cut row 2 None) (escape value)))
             :guid (genanki.guid_for
                     "gothic-anki" name front (str count))))))
@@ -73,8 +75,11 @@
   (translation-notes table name basic-model alphabet))
 
 (defn exercise [table name [alphabet identity]]
-  (require-columns table ["Gothic" "English"])
-  (translation-notes table name basic-model alphabet))
+  (if (= table.columns ["Singular" "Plural"])
+    (translation-notes table name basic-model alphabet True)
+    (do
+      (require-columns table ["Gothic" "English"])
+      (translation-notes table name basic-model alphabet))))
 
 (defn table-html [columns rows gap visible answer [alphabet identity]]
   (let [header (.join "" (lfor column columns f"<th>{(escape column)}</th>"))
