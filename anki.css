@@ -14,19 +14,19 @@
     margin-top: 0.5em;
 }
 
-.declension {
+.declension, .conjugation {
     border-collapse: collapse;
     margin: 0 auto;
 }
 
-.declension th, .declension td {
+.declension th, .declension td, .conjugation th, .conjugation td {
     border: 1px solid #888;
     padding: 0.35em 0.7em; }
 
-.declension .gap {
+.declension .gap, .conjugation .gap {
     font-weight: bold;
 }
 
-.declension strong {
+.declension strong, .conjugation strong {
     text-decoration: underline;
 }

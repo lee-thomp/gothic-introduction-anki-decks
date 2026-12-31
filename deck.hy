@@ -45,6 +45,17 @@
                      "afmt" "{{AnswerTable}}"}]
         :css css))
 
+(setv conjugation-model
+      (genanki.Model
+        (model-id "Gothic Conjugation Gap") "Gothic Conjugation Gap"
+        :fields [{"name" "Label"}
+                 {"name" "QuestionTable"}
+                 {"name" "AnswerTable"}]
+        :templates [{"name" "Fill the gap"
+                     "qfmt" "{{QuestionTable}}"
+                     "afmt" "{{AnswerTable}}"}]
+        :css css))
+
 (defn translation-notes [table name model [alphabet identity] [gothic-back False]]
   (let [occurrences (Counter)
         notes []]
@@ -135,6 +146,77 @@
                   :guid (genanki.guid_for "gothic-anki" name case column))))))))
     notes))
 
+(defn conjugation-table-html [columns rows gap visible answer [alphabet identity]]
+  (let [header (.join "" (lfor column columns f"<th>{(escape column)}</th>"))
+        body []
+        mood ""]
+    (for [row rows]
+      (when (get row 0) (setv mood (get row 0)))
+      (let [cells [f"<th>{(escape (get row 0))}</th>"
+                   f"<th>{(escape (get row 1))}</th>"]]
+        (for [column-number [2 3]]
+          (let [form (get row column-number)
+                position [mood (get row 1) column-number]
+                value (escape (alphabet form))]
+            (.append cells
+              (cond
+                (= position gap)
+                  (if answer
+                    f"<td><strong>{value}</strong></td>"
+                    "<td class=\"gap\">?</td>")
+                (or (= form "---") (in position visible)) f"<td>{value}</td>"
+                True "<td></td>"))))
+        (.append body (+ "<tr>" (.join "" cells) "</tr>"))))
+    (+ "<table class=\"conjugation\"><thead><tr>"
+       header
+       "</tr></thead><tbody>"
+       (.join "" body)
+       "</tbody></table>")))
+
+(defn conjugation [table name [alphabet identity]]
+  (require-columns table ["Tense/Mood" "Person" "Singular" "Plural"])
+  (let [mood ""
+        positions (set)
+        present-first ""
+        preterite-first ""
+        notes []]
+    (for [row table.rows]
+      (when (get row 0) (setv mood (get row 0)))
+      (when (or (not mood) (not (get row 1)))
+        (raise (ValueError f"{table.path}: each form needs a tense/mood and person")))
+      (let [position [mood (get row 1)]]
+        (when (in (tuple position) positions)
+          (raise (ValueError f"{table.path}: duplicate tense/mood and person {position}")))
+        (.add positions (tuple position))
+        (when (= position ["Present" "1"])
+          (setv present-first (get row 2)))
+        (when (= position ["Preterite" "1"])
+          (setv preterite-first (get row 2)))))
+    (when (or (not present-first) (= present-first "---")
+              (not preterite-first) (= preterite-first "---"))
+      (raise (ValueError f"{table.path}: expected first-person singular present and preterite hints")))
+    (setv mood "")
+    (for [row table.rows]
+      (when (get row 0) (setv mood (get row 0)))
+      (for [column-number [2 3]]
+        (let [form (get row column-number)
+              person (get row 1)
+              gap [mood person column-number]]
+          (when (and form (!= form "---"))
+            (let [visible (if (= gap ["Present" "1" 2])
+                            [["Preterite" "1" 2]]
+                            [["Present" "1" 2]])
+                  column (get table.columns column-number)
+                  label f"{(alphabet table.path.stem)} {mood} {person} {column}"]
+              (.append notes
+                (genanki.Note
+                  :model conjugation-model
+                  :fields [(escape label)
+                           (conjugation-table-html table.columns table.rows gap visible False alphabet)
+                           (conjugation-table-html table.columns table.rows gap visible True alphabet)]
+                  :guid (genanki.guid_for "gothic-anki" name mood person column))))))))
+    notes))
+
 (defn handler-for [path]
   (let [parts (list (getattr path "parts"))
         directories (cut parts 0 -1)
@@ -144,6 +226,7 @@
       (= stem "Vocabulary") vocabulary
       (= stem "Prepositions") preposition
       (in "Declensions" directories) declension
+      (in "Conjugations" directories) conjugation
       (in "Exercises" directories) exercise
       ;; Lesson 4
       (in "Uses_of_the_strong_inflection" directories) exercise
