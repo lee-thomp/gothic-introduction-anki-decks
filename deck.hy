@@ -162,8 +162,10 @@
                   :guid (genanki.guid_for "gothic-anki" name case column))))))))
     notes))
 
-(defn conjugation-table-html [columns rows gap visible answer [alphabet identity]]
-  (let [header (.join "" (lfor column columns f"<th>{(escape column)}</th>"))
+(defn conjugation-table-html [columns rows gap answer infinitive [alphabet identity]]
+  (let [header (+ "<th></th><th></th>"
+                  (.join "" (lfor column (cut columns 2 None)
+                              f"<th>{(escape column)}</th>")))
         body []
         mood ""]
     (for [row rows]
@@ -180,10 +182,11 @@
                   (if answer
                     f"<td><strong>{value}</strong></td>"
                     "<td class=\"gap\">?</td>")
-                (or (= form "---") (in position visible)) f"<td>{value}</td>"
+                (= form "---") f"<td>{value}</td>"
                 True "<td></td>"))))
         (.append body (+ "<tr>" (.join "" cells) "</tr>"))))
-    (+ "<table class=\"conjugation\"><thead><tr>"
+    (+ f"<div class=\"infinitive\">{(escape (alphabet infinitive))}</div>"
+       "<table class=\"conjugation\"><thead><tr>"
        header
        "</tr></thead><tbody>"
        (.join "" body)
@@ -193,8 +196,6 @@
   (require-columns table ["Tense/Mood" "Person" "Singular" "Plural"])
   (let [mood ""
         positions (set)
-        present-first ""
-        preterite-first ""
         notes []]
     (for [row table.rows]
       (when (get row 0) (setv mood (get row 0)))
@@ -203,14 +204,7 @@
       (let [position [mood (get row 1)]]
         (when (in (tuple position) positions)
           (raise (ValueError f"{table.path}: duplicate tense/mood and person {position}")))
-        (.add positions (tuple position))
-        (when (= position ["Present" "1"])
-          (setv present-first (get row 2)))
-        (when (= position ["Preterite" "1"])
-          (setv preterite-first (get row 2)))))
-    (when (or (not present-first) (= present-first "---")
-              (not preterite-first) (= preterite-first "---"))
-      (raise (ValueError f"{table.path}: expected first-person singular present and preterite hints")))
+        (.add positions (tuple position))))
     (setv mood "")
     (for [row table.rows]
       (when (get row 0) (setv mood (get row 0)))
@@ -219,17 +213,14 @@
               person (get row 1)
               gap [mood person column-number]]
           (when (and form (!= form "---"))
-            (let [visible (if (= gap ["Present" "1" 2])
-                            [["Preterite" "1" 2]]
-                            [["Present" "1" 2]])
-                  column (get table.columns column-number)
+            (let [column (get table.columns column-number)
                   label f"{(alphabet table.path.stem)} {mood} {person} {column}"]
               (.append notes
                 (genanki.Note
                   :model conjugation-model
                   :fields [(escape label)
-                           (conjugation-table-html table.columns table.rows gap visible False alphabet)
-                           (conjugation-table-html table.columns table.rows gap visible True alphabet)]
+                           (conjugation-table-html table.columns table.rows gap False table.path.stem alphabet)
+                           (conjugation-table-html table.columns table.rows gap True table.path.stem alphabet)]
                   :guid (genanki.guid_for "gothic-anki" name mood person column))))))))
     notes))
 
