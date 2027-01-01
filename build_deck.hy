@@ -2,11 +2,16 @@
 (import pathlib [Path])
 
 (import anki_common [build-package])
-(import deck [handler-for id-namespace])
+(import deck [handler-for id-namespace tags-for])
 
 (defn alphabet-handler-for [path alphabet]
-  (let [handler (handler-for path)]
-    (fn [table name] (handler table name alphabet))))
+  (let [handler (handler-for path)
+        tags (tags-for path)]
+    (fn [table name]
+      (let [notes (handler table name alphabet)]
+        (for [note notes]
+          (.extend note.tags tags))
+        notes))))
 
 (defn run-cli [root-name alphabet]
   (let [parser (argparse.ArgumentParser

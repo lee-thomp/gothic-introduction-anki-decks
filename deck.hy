@@ -14,6 +14,20 @@
 
 (defn identity [text] text)
 
+(setv vocabulary-categories
+      {"Nouns" ["Noun" "noun"]
+       "Adjectives" ["Adjective" "adjective"]
+       "Verbs" ["Verb" "verb"]
+       "Pronouns" ["Pronoun" "pronoun"]
+       "Preposition" ["Preposition" "preposition"]
+       "Other" ["Vocabulary" "other"]})
+
+(defn vocabulary-category [path]
+  (let [category (.get vocabulary-categories path.stem)]
+    (when (not category)
+      (raise (ValueError f"{path}: unknown vocabulary category")))
+    category))
+
 (setv vocabulary-model
       (genanki.Model
         (model-id "Gothic Vocabulary") "Gothic Vocabulary"
@@ -56,7 +70,7 @@
                      "afmt" "{{AnswerTable}}"}]
         :css css))
 
-(defn translation-notes [table name model [alphabet identity] [gothic-back False]]
+(defn translation-notes [table name model [alphabet identity] [gothic-back False] [prompt ""]]
   (let [occurrences (Counter)
         notes []]
     (for [row table.rows]
@@ -68,7 +82,8 @@
         (.append notes
           (genanki.Note
             :model model
-            :fields (+ [(escape (gothic-text (get row 0) alphabet))
+            :fields (+ [(+ (if prompt f"<div class=\"prompt\">{(escape prompt)}:</div>" "")
+                           (escape (gothic-text (get row 0) alphabet)))
                         (escape (if gothic-back
                                   (gothic-text (get row 1) alphabet)
                                   (english-text (get row 1) alphabet)))]
@@ -79,7 +94,8 @@
 
 (defn vocabulary [table name [alphabet identity]]
   (require-columns table ["Gothic" "English" "Notes"])
-  (translation-notes table name vocabulary-model alphabet))
+  (translation-notes table name vocabulary-model alphabet False
+                     (get (vocabulary-category table.path) 0)))
 
 (defn preposition [table name [alphabet identity]]
   (require-columns table ["Preposition + Noun Case" "Meaning"])
@@ -87,10 +103,10 @@
 
 (defn exercise [table name [alphabet identity]]
   (if (= table.columns ["Singular" "Plural"])
-    (translation-notes table name basic-model alphabet True)
+    (translation-notes table name basic-model alphabet True "Pluralize")
     (do
       (require-columns table ["Gothic" "English"])
-      (translation-notes table name basic-model alphabet))))
+      (translation-notes table name basic-model alphabet False "Translate"))))
 
 (defn table-html [columns rows gap visible answer [alphabet identity]]
   (let [header (.join "" (lfor column columns f"<th>{(escape column)}</th>"))
@@ -217,21 +233,36 @@
                   :guid (genanki.guid_for "gothic-anki" name mood person column))))))))
     notes))
 
-(defn handler-for [path]
+(defn source-kind [path]
   (let [parts (list (getattr path "parts"))
         directories (cut parts 0 -1)
         stem (getattr path "stem")]
     (cond
-      ;; Most Lessons
-      (= stem "Vocabulary") vocabulary
-      (= stem "Prepositions") preposition
-      (in "Declensions" directories) declension
-      (in "Conjugations" directories) conjugation
-      (in "Exercises" directories) exercise
-      ;; Lesson 4
-      (in "Uses_of_the_strong_inflection" directories) exercise
-      (= stem "Pronomial_possession_in_the_third_person") exercise
-      True (raise (ValueError f"{path}: no handler")))))
+      (in "Vocabulary" directories) "vocabulary"
+      (= stem "Prepositions") "preposition"
+      (in "Declensions" directories) "declension"
+      (in "Conjugations" directories) "conjugation"
+      True "exercise")))
+
+(defn handler-for [path]
+  (let [kind (source-kind path)]
+    (cond
+      (= kind "vocabulary") vocabulary
+      (= kind "preposition") preposition
+      (= kind "declension") declension
+      (= kind "conjugation") conjugation
+      True exercise)))
+
+(defn tags-for [path]
+  (let [kind (source-kind path)
+        tags [f"kind::{kind}"]]
+    (when (= kind "vocabulary")
+      (.append tags f"vocab::{(get (vocabulary-category path) 1)}"))
+    (when (= kind "exercise")
+      (.append tags (if (= path.stem "Pluralize")
+                      "task::pluralize"
+                      "task::translate")))
+    tags))
 
 (setv latin-letters "abgdeqzhþiklmnjuprstwfxƕo"
       gothic-letters "𐌰𐌱𐌲𐌳𐌴𐌵𐌶𐌷𐌸𐌹𐌺𐌻𐌼𐌽𐌾𐌿𐍀𐍂𐍃𐍄𐍅𐍆𐍇𐍈𐍉"
