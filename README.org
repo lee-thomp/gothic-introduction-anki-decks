@@ -10,6 +10,10 @@ Currently content is being added as I make my way through the book.  For each
 Lesson I aim to include any major paradigms like noun declensions introduced,
 vocabulary, and exercises.
 
+Each card is tagged by type, for example =kind::declension= or
+=kind::conjugation=.  In Anki, search for =tag:kind::declension= or use that
+search in a filtered deck to study declensions from every lesson together.
+
 ** Declensions
 Declensions are recorded matching the text in NGDAV order and appear in Anki as
 tables expecting a missing word for a number-case inflection.  For example the
@@ -40,9 +44,18 @@ still work IMO to get some benefits.  If you want to view the full table for a
 noun then navigate to the source
 e.g. [[./deck/Lesson_1/Declensions/dags-dagis.orgtbl]].
 
+** Conjugations
+Conjugation tables are gap-style cards like Declensions but provide the
+infinitive as a prompt/hint outside of the table.  Again consider the Dowling
+Method as a primary tactic and just use this stuff for checking your
+memorisation.
+
 ** Exercises
 Exercises here expect a rough English translation.  My intent is to only check
-the /meaning/ is understood for the exercise text.
+the /meaning/ is understood for the exercise text.  For some exercises that
+prompt you to do a few different things with the same phrase the front says
+e.g. =Translate:= or =Pluralize:= so the task is clear when studying a whole
+lesson.
 
 When an exercise also asks for plural forms, put =Translate.orgtbl= with
 =Gothic=/=English= columns and =Pluralize.orgtbl= with =Singular=/=Plural=
@@ -70,10 +83,12 @@ translations up as I progress through the book.  I welcome corrections via
 Github issues or as a Pull Request.
 
 ** Vocabulary
-Vocabulary tables are pretty straight-forward and follow the book as closely as
-possible.  Genitive forms use the book's notation, for example /laufs (G
-laubis)/.  The build keeps the case label Latin when rendering the Gothic
-alphabet version.  Prepositions use /word + case/ in both scripts.
+Vocabulary tables are split by category within each lesson.  The category
+supplies the front heading (for example =Noun:=) and a tag such as
+=vocab::noun=; =Other= uses the general =Vocabulary:= heading.  Genitive forms
+use the book's notation, for example /laufs (G laubis)/.  The build keeps the
+case label Latin when rendering the Gothic alphabet version.  Prepositions use
+/word + case/ in both scripts.
 
 * Building
 Ready-to-use decks are published to the [[https://github.com/lee-thomp/gothic-introduction-anki-decks/releases][Releases]] page on Github.  However, to
